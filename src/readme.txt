@@ -3,7 +3,7 @@
 Contributors:      wpwing, voboghure
 Donate link:       https://wpwing.com/
 Tags:              TOC, Table of Contents, table of contents block, anchor links, Gutenberg Blocks
-Stable tag:        1.15.0
+Stable tag:        1.15.1
 Requires at least: 5.8
 Tested up to:      7.1
 Requires PHP:      7.1
@@ -121,6 +121,11 @@ Yes. The plugin is fully internationalized and translation-ready. It includes a 
 8. One-click settings import from LuckyWP Table of Contents
 
 == Changelog ==
+
+= 1.15.1 - 09/12/2026 =
+
+* Improvement: Replaced the local plugin row documentation link with direct online links to the User Manual and Developer Docs on wpwing.com.
+* Improvement: Added explicit box-sizing, Modern Card text contrast for dark theme variations, and pointer cursor on native collapsible summary headers for better compatibility across Twenty Twenty-Four, Twenty Twenty-Five, and classic themes.
 
 = 1.15.0 - 25/11/2026 =
 

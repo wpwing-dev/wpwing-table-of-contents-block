@@ -1,5 +1,6 @@
 .wpwing-toc {
 	--wpwing-toc-active-color: var(--wp--preset--color--primary, #0073aa);
+	box-sizing: border-box;
 
 	.wpwing-toc-list {
 		margin: 0.5em 0 0;
@@ -119,6 +120,7 @@
 		padding: 1.5em 1.75em;
 		border-radius: 8px;
 		background: #fff;
+		color: #1e1e1e;
 		border: 1px solid rgba(0, 0, 0, 0.08);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 	}
@@ -161,6 +163,10 @@
 			overflow-y: auto;
 			z-index: 10;
 		}
+	}
+
+	.wpwing-toc-details > .wpwing-toc-title {
+		cursor: pointer;
 	}
 
 	// Collapsible header (title + toggle button row)

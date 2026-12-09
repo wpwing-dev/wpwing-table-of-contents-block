@@ -26,7 +26,8 @@ function wpwing_toc_plugin_meta( $links, $file ) {
 	if ( false !== strpos( $file, 'wpwing-table-of-contents-block' ) ) {
 		$links = array_merge( $links, ['<a href="https://wordpress.org/support/plugin/wpwing-table-of-contents-block/">' . __( 'Support', 'wpwing-table-of-contents-block' ) . '</a>'] );
 		$links = array_merge( $links, ['<a href="https://wordpress.org/support/plugin/wpwing-table-of-contents-block/reviews/#new-post">' . __( 'Write a review', 'wpwing-table-of-contents-block' ) . '&nbsp;⭐️⭐️⭐️⭐️⭐️</a>'] );
-		$links = array_merge( $links, ['<a href="' . esc_url( plugins_url( 'docs/index.html', WPWING_TOC_FILE ) ) . '" target="_blank">' . __( 'Documentation', 'wpwing-table-of-contents-block' ) . '</a>'] );
+		$links = array_merge( $links, ['<a href="' . esc_url( 'https://wpwing.com/docs/table-of-contents-block/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'User Manual', 'wpwing-table-of-contents-block' ) . '</a>'] );
+		$links = array_merge( $links, ['<a href="' . esc_url( 'https://wpwing.com/docs/table-of-contents-block/developer/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Developer Docs', 'wpwing-table-of-contents-block' ) . '</a>'] );
 	}
 
 	return $links;
