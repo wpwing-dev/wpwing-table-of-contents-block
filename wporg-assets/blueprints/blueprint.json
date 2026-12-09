@@ -1,12 +1,21 @@
 {
 	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "WPWing Table of Contents Block - Live Preview",
+		"description": "Try an automatic, zero-JS Gutenberg Table of Contents with card preset, reading time badge, heading count, hierarchical numbering, smooth scrolling, and native collapse.",
+		"author": "wpwing"
+	},
 	"landingPage": "/?p=1",
 	"preferredVersions": {
-		"php": "8.2",
+		"php": "8.3",
 		"wp": "latest"
 	},
-	"login": true,
 	"steps": [
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		},
 		{
 			"step": "installPlugin",
 			"pluginData": {
@@ -19,7 +28,7 @@
 		},
 		{
 			"step": "runPHP",
-			"code": "<?php require_once '/wordpress/wp-load.php'; $content = '<!-- wp:wpwing/toc /-->' . \"\\n\\n<!-- wp:heading --><h2>Introduction</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>The table of contents above is generated automatically from the headings on this page.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Getting started</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Add the block to any post or page.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading {\\\"level\\\":3} --><h3>Customize the look</h3><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Use the block settings to change colors, collapse mode and numbering.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Conclusion</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>That is all it takes.</p><!-- /wp:paragraph -->'; wp_update_post( array( 'ID' => 1, 'post_title' => 'WPWing Table of Contents Block demo', 'post_content' => $content ) );"
+			"code": "<?php require_once '/wordpress/wp-load.php'; $content = '<!-- wp:wpwing/toc {\"style_preset\":\"card\",\"collapsible\":true,\"collapse_mode\":\"native\",\"add_smooth\":true,\"show_reading_time\":true,\"show_heading_count\":true,\"numbering_style\":\"hierarchical\",\"scroll_offset\":40} /-->' . \"\\n\\n<!-- wp:paragraph --><p>Welcome to the interactive Live Preview for <strong>WPWing Table of Contents Block</strong>. Notice the modern card preset, automatic reading time badge, heading count, hierarchical numbering, and zero-JS native collapse toggle above. Click any heading link below to test smooth scrolling, or click <strong>Edit Post</strong> in the top bar to try Sticky TOC, Scrollspy, and Auto-Insert settings.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Why Speed Matters for Table of Contents Blocks</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Most legacy table of contents plugins load heavy JavaScript libraries and bloated admin dashboards on every page load. WPWing Table of Contents Block is built natively for the Gutenberg block editor with zero frontend JavaScript by default.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:paragraph --><p>Because the collapse toggle uses native HTML details and summary elements and smooth scrolling uses pure CSS, your Core Web Vitals stay fast even on long-form 3,000-word guides.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Key Features Included Free</h2><!-- /wp:heading -->\\n\\n<!-- wp:heading {\\\"level\\\":3} --><h3>Automatic Heading Detection and Custom Anchors</h3><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Every H2 to H6 heading on the page is automatically scanned and converted into clean, SEO-friendly anchor links. If you set a custom HTML anchor on any heading, WPWing respects it instead of overwriting it.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading {\\\"level\\\":3} --><h3>Style Presets, Reading Time, and Numbering Styles</h3><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Switch between Default, Boxed, Minimalist, and Card presets directly in the block sidebar. Enable estimated reading time, heading counts, and decimal, hierarchical, Roman, alpha, or zero-padded numbering with a single click.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading {\\\"level\\\":3} --><h3>Sticky TOC and Scrollspy Highlight</h3><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Turn on Sticky TOC to keep navigation pinned in sidebars with pure CSS, or enable opt-in Scrollspy active heading highlight so readers always know where they are in long articles.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Sitewide Auto-Insert Rules</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Do not want to insert the block manually on hundreds of existing posts? Open <strong>WPWing - TOC Block</strong> in the WordPress admin sidebar to automatically display the Table of Contents before the first heading, after the first paragraph, or at the top of chosen post types.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Migrating From Legacy Plugins</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Switching from LuckyWP Table of Contents takes one click using the built-in importer under <strong>WPWing - TOC Block</strong>, preserving your heading depth, title, and auto-insert settings without losing anchors.</p><!-- /wp:paragraph -->\\n\\n<!-- wp:heading --><h2>Next Steps</h2><!-- /wp:heading -->\\n\\n<!-- wp:paragraph --><p>Click <strong>Edit Post</strong> in the top admin bar to customize colors, presets, heading depth, and sticky options live in the Gutenberg editor.</p><!-- /wp:paragraph -->\"; wp_update_post( array( 'ID' => 1, 'post_title' => 'WPWing Table of Contents Block - Interactive Demo', 'post_content' => $content ) );"
 		}
 	]
 }
