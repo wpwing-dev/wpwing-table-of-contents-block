@@ -14,7 +14,10 @@ function remove_accents( $string ) {
 
 function sanitize_title_with_dashes( $title ) {
 	$title = strtolower( $title );
-	$title = preg_replace( '/[^a-z0-9 _-]/', '', $title );
+	$title = preg_replace_callback( '/[^\x00-\x7F]/', function ( $m ) {
+		return strtolower( rawurlencode( $m[0] ) );
+	}, $title );
+	$title = preg_replace( '/[^%a-z0-9 _-]/', '', $title );
 
 	return trim( preg_replace( '/[\s_-]+/', '-', $title ), '-' );
 }
@@ -28,7 +31,8 @@ function get_permalink() {
 }
 
 function get_post() {
-	return null;
+	global $wpwing_toc_test_post;
+	return $wpwing_toc_test_post ?? null;
 }
 
 function wp_strip_all_tags( $text ) {
@@ -50,8 +54,11 @@ function get_block_wrapper_attributes( $extra = [] ) {
 }
 
 function esc_attr( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
+function esc_attr__( $t ) { return esc_attr( $t ); }
 function esc_html( $t ) { return htmlspecialchars( (string) $t, ENT_QUOTES ); }
+function esc_html__( $t ) { return esc_html( $t ); }
 function esc_url( $u ) { return $u; }
+function wp_json_encode( $data ) { return json_encode( $data ); }
 function __( $text ) { return $text; }
 function _n( $s, $p, $c ) { return $c === 1 ? $s : $p; }
 

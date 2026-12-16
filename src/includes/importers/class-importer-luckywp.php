@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Raw LuckyWP option groups (from its `lwptoc_` option prefix), or false when not installed.
 function wpwing_toc_get_luckywp_settings() {
 	$general = get_option( 'lwptoc_general', false );

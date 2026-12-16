@@ -64,6 +64,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		min-width: 24px;
+		min-height: 24px;
 		width: 1.4em;
 		height: 1.4em;
 		margin-inline-start: 0.25em;
@@ -165,10 +167,6 @@
 		}
 	}
 
-	.wpwing-toc-details > .wpwing-toc-title {
-		cursor: pointer;
-	}
-
 	// Collapsible header (title + toggle button row)
 	.wpwing-toc-header {
 		display: flex;
@@ -181,7 +179,21 @@
 		}
 	}
 
+	.wpwing-toc-details > .wpwing-toc-title {
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid currentcolor;
+			outline-offset: 2px;
+		}
+	}
+
 	.wpwing-toc-toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 24px;
+		min-height: 24px;
 		flex-shrink: 0;
 		padding: 0.25em;
 		background: none;
@@ -254,7 +266,9 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-	.wpwing-toc .wpwing-toc-list a {
+	.wpwing-toc .wpwing-toc-list a,
+	.wpwing-toc .wpwing-toc-toggle-icon,
+	.wpwing-toc .wpwing-toc-copy {
 		transition: none;
 	}
 }

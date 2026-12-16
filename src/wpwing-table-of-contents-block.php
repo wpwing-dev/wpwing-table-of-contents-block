@@ -4,9 +4,9 @@
  * Plugin Name:        Table of Contents (TOC) Block - Fast & SEO Friendly
  * Plugin URI:         https://wpwing.com/
  * Description:        Automated, ultra-fast Table of Contents block built to boost SEO and readability with zero frontend JavaScript.
- * Version:            1.15.1
+ * Version:            1.15.2
  * Requires at least:  5.8
- * Tested up to:       7.1
+ * Tested up to:       7.2
  * Requires PHP:       7.1
  * Author:             WPWing
  * Author URI:         https://wpwing.com/
@@ -15,6 +15,10 @@
  * Text Domain:        wpwing-table-of-contents-block
  * Domain Path:        /languages
  */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 define( 'WPWING_TOC_FILE', __FILE__ );
 define( 'WPWING_TOC_DIR', __DIR__ );

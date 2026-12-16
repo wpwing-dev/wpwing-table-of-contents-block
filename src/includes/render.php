@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function wpwing_toc_get_align_class( $attributes ) {
 	return isset( $attributes['align'] ) ? 'align' . $attributes['align'] : '';
 }
@@ -39,7 +43,7 @@ function wpwing_toc_render_callback( $attributes ) {
 			if ( $attributes['no_title'] === false ) {
 				$html = '<h2 class="wpwing-toc-title ' . esc_attr( $alignClass ) . '">' . esc_html( $effective_title ) . '</h2>';
 			}
-			$html .= '<p class="components-notice is-warning ' . esc_attr( $alignClass ) . '">' . __( 'No content found. Save or update the post first.', 'wpwing-table-of-contents-block' ) . '</p>';
+			$html .= '<p class="components-notice is-warning ' . esc_attr( $alignClass ) . '">' . esc_html__( 'No content found. Save or update the post first.', 'wpwing-table-of-contents-block' ) . '</p>';
 		}
 
 		return $html;
@@ -59,7 +63,7 @@ function wpwing_toc_render_callback( $attributes ) {
 				$html = '<h2 class="wpwing-toc-title ' . esc_attr( $alignClass ) . '">' . esc_html( $effective_title ) . '</h2>';
 			}
 
-			$html .= '<p class="components-notice is-warning ' . esc_attr( $alignClass ) . '">' . __( 'Add Heading blocks to your post and the TOC will appear here.', 'wpwing-table-of-contents-block' ) . '</p>';
+			$html .= '<p class="components-notice is-warning ' . esc_attr( $alignClass ) . '">' . esc_html__( 'Add Heading blocks to your post and the TOC will appear here.', 'wpwing-table-of-contents-block' ) . '</p>';
 		}
 
 		return $html;
@@ -79,7 +83,7 @@ function wpwing_toc_render_callback( $attributes ) {
 		if ( $eligible < $min_headings ) {
 			if ( $is_backend ) {
 				/* translators: 1: current heading count, 2: required minimum */
-				return '<p class="components-notice is-info ' . esc_attr( $alignClass ) . '">' . sprintf( __( 'TOC hidden: %1$d qualifying heading(s) found, minimum required is %2$d.', 'wpwing-table-of-contents-block' ), $eligible, $min_headings ) . '</p>';
+				return '<p class="components-notice is-info ' . esc_attr( $alignClass ) . '">' . esc_html( sprintf( __( 'TOC hidden: %1$d qualifying heading(s) found, minimum required is %2$d.', 'wpwing-table-of-contents-block' ), $eligible, $min_headings ) ) . '</p>';
 			}
 			return '';
 		}
@@ -119,7 +123,7 @@ function wpwing_toc_render_callback( $attributes ) {
  * @since 1.0.0
  */
 function wpwing_toc_print_smooth_scroll_style() {
-	echo '<style>html{scroll-behavior:smooth}</style>';
+	echo '<style>@media (prefers-reduced-motion: no-preference){html{scroll-behavior:smooth}}</style>';
 }
 
 // Holds the largest scroll offset requested by any TOC block on the page.
@@ -184,7 +188,8 @@ function wpwing_toc_print_frontend_script() {
 			}
 		});
 
-		var smoothEnabled = !! document.querySelector('.wpwing-toc a.smooth-scroll');
+		var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		var smoothEnabled = ! reducedMotion && !! document.querySelector('.wpwing-toc a.smooth-scroll');
 		document.querySelectorAll('.wpwing-toc-back-top').forEach(function (link) {
 			link.addEventListener('click', function (e) {
 				e.preventDefault();
@@ -192,15 +197,32 @@ function wpwing_toc_print_frontend_script() {
 			});
 		});
 
+		var copiedLabel = <?php echo wp_json_encode( __( 'Link copied to clipboard', 'wpwing-table-of-contents-block' ) ); ?>;
+		var copyFailedLabel = <?php echo wp_json_encode( __( 'Could not copy link', 'wpwing-table-of-contents-block' ) ); ?>;
 		document.querySelectorAll('.wpwing-toc-copy').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				var url = btn.getAttribute('data-clipboard-text');
+				var toc = btn.closest('.wpwing-toc');
+				var status = toc ? toc.querySelector('.wpwing-toc-status') : null;
 				if ( ! url || ! navigator.clipboard ) {
+					if ( status ) {
+						status.textContent = '';
+						status.textContent = copyFailedLabel;
+					}
 					return;
 				}
 				navigator.clipboard.writeText(url).then(function () {
 					btn.classList.add('is-copied');
+					if ( status ) {
+						status.textContent = '';
+						status.textContent = copiedLabel;
+					}
 					setTimeout(function () { btn.classList.remove('is-copied'); }, 1500);
+				}).catch(function () {
+					if ( status ) {
+						status.textContent = '';
+						status.textContent = copyFailedLabel;
+					}
 				});
 			});
 		});
@@ -229,22 +251,41 @@ function wpwing_toc_print_scrollspy_script() {
 		}
 		var linkMap = {};
 		var headings = [];
+		var currentPath = window.location.pathname.replace(/\/$/, '');
 		tocs.forEach(function (toc) {
-			var links = toc.querySelectorAll('.wpwing-toc-list a[href^="#"]');
+			var links = toc.querySelectorAll('.wpwing-toc-list a[href*="#"]');
 			links.forEach(function (link) {
-				var raw = link.getAttribute('href').slice(1);
-				var id = decodeURIComponent(raw);
-				if ( ! id ) {
+				if ( link.origin !== window.location.origin ) {
 					return;
 				}
-				if ( ! linkMap[id] ) {
-					linkMap[id] = [];
-					var el = document.getElementById(id) || document.getElementById(raw);
-					if ( el ) {
-						headings.push(el);
-					}
+				if ( link.pathname.replace(/\/$/, '') !== currentPath ) {
+					return;
 				}
-				linkMap[id].push(link);
+				if ( link.search && link.search !== window.location.search ) {
+					return;
+				}
+				var href = link.getAttribute('href') || '';
+				var hashIndex = href.indexOf('#');
+				var raw = hashIndex !== -1 ? href.slice(hashIndex + 1) : '';
+				if ( ! raw ) {
+					return;
+				}
+				var decoded = raw;
+				try {
+					decoded = decodeURIComponent(raw);
+				} catch (e) {
+					decoded = raw;
+				}
+				var el = document.getElementById(decoded) || document.getElementById(raw);
+				if ( ! el ) {
+					return;
+				}
+				var key = el.id;
+				if ( ! linkMap[key] ) {
+					linkMap[key] = [];
+					headings.push(el);
+				}
+				linkMap[key].push(link);
 			});
 		});
 		if ( ! headings.length ) {
@@ -265,8 +306,10 @@ function wpwing_toc_print_scrollspy_script() {
 				linkMap[key].forEach(function (link) {
 					if ( isActive ) {
 						link.classList.add('is-active');
+						link.setAttribute('aria-current', 'location');
 					} else {
 						link.classList.remove('is-active');
+						link.removeAttribute('aria-current');
 					}
 				});
 			});
@@ -370,6 +413,7 @@ function wpwing_toc_add_pagenumber( array $blocks, array $headings, int $pages =
 			foreach ( $headings as &$innerHeading ) {
 				if ( $innerHeading === $block['innerHTML'] ) {
 					$innerHeading = preg_replace( '/(<h[1-6])/i', '$1 data-page="' . $pages . '"', $block['innerHTML'] );
+					break;
 				}
 			}
 			unset( $innerHeading );
@@ -388,7 +432,7 @@ function wpwing_toc_get_block_attr( array $blocks, $block_name, $attr_name, $def
 			return isset( $block['attrs'][ $attr_name ] ) ? $block['attrs'][ $attr_name ] : $default;
 		}
 		if ( ! empty( $block['innerBlocks'] ) ) {
-			$found = wpwing_toc_get_block_attr( $block['innerBlocks'], $block_name, $attr_name, $default );
+			$found = wpwing_toc_get_block_attr( $block['innerBlocks'], $block_name, $attr_name, null );
 			if ( null !== $found ) {
 				return $found;
 			}
@@ -444,8 +488,9 @@ function wpwing_toc_unique_anchor( $base, array &$seen ) {
 function wpwing_toc_add_ids_to_content( $content ) {
 	if ( has_block( 'wpwing/toc', get_the_ID() ) || wpwing_toc_auto_insert_applies() ) {
 		$blocks           = parse_blocks( $content );
-		$add_back_to_top  = (bool) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'add_back_to_top', false );
-		$exclude_keywords = array_filter( array_map( 'trim', explode( ',', (string) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'exclude_keywords', '' ) ) ) );
+		$defaults         = wpwing_toc_get_settings()['block_defaults'];
+		$add_back_to_top  = (bool) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'add_back_to_top', ! empty( $defaults['add_back_to_top'] ) );
+		$exclude_keywords = array_filter( array_map( 'trim', explode( ',', (string) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'exclude_keywords', $defaults['exclude_keywords'] ?? '' ) ) ) );
 		$seen             = [];
 		$blocks           = wpwing_toc_add_ids_to_blocks( $blocks, $add_back_to_top, $exclude_keywords, $seen );
 		$content          = serialize_blocks( $blocks );
@@ -694,28 +739,25 @@ function wpwing_toc_generate_toc( $headings, $attributes ) {
 
 	$badge_html = '';
 	if ( $show_heading_count && $eligible_count > 0 ) {
-		$badge_html .= '<span class="wpwing-toc-count">' . sprintf(
+		$badge_html .= '<span class="wpwing-toc-count">' . esc_html( sprintf(
 			/* translators: %d: number of headings */
 			_n( '%d heading', '%d headings', $eligible_count, 'wpwing-table-of-contents-block' ),
 			$eligible_count
-		) . '</span>';
+		) ) . '</span>';
 	}
 
 	if ( $show_reading_time ) {
-		$post_obj = get_post();
-		$post_raw = ( $post_obj && ! empty( $post_obj->post_content ) ) ? $post_obj->post_content : '';
-		if ( empty( $post_raw ) && ! empty( $content ) ) {
-			$post_raw = $content;
-		}
-		$clean_text  = wp_strip_all_tags( $post_raw );
-		$word_count  = str_word_count( $clean_text );
+		$post_obj     = get_post();
+		$post_raw     = ( $post_obj && ! empty( $post_obj->post_content ) ) ? $post_obj->post_content : '';
+		$clean_text   = wp_strip_all_tags( $post_raw );
+		$word_count   = (int) preg_match_all( '/[\p{L}\p{N}]+/u', $clean_text );
 		$read_minutes = max( 1, (int) ceil( $word_count / $reading_time_wpm ) );
 
-		$badge_html .= '<span class="wpwing-toc-reading-time">' . sprintf(
+		$badge_html .= '<span class="wpwing-toc-reading-time">' . esc_html( sprintf(
 			/* translators: %d: estimated reading time in minutes */
-			_n( '%d min read', '%d min read', $read_minutes, 'wpwing-table-of-contents-block' ),
+			_n( '%d minute read', '%d minutes read', $read_minutes, 'wpwing-table-of-contents-block' ),
 			$read_minutes
-		) . '</span>';
+		) ) . '</span>';
 	}
 
 	// Build nav class list
@@ -769,6 +811,9 @@ function wpwing_toc_generate_toc( $headings, $attributes ) {
 	if ( $native_collapsible ) {
 		$html .= '</details>';
 	}
+	if ( $copy_anchor ) {
+		$html .= '<span class="wpwing-toc-status screen-reader-text" role="status" aria-live="polite"></span>';
+	}
 	$html .= '</nav>';
 
 	return $html;
@@ -780,18 +825,13 @@ function wpwing_toc_generate_toc( $headings, $attributes ) {
  * @since 1.0.0
  */
 function wpwing_toc_sanitize_string( $string ) {
-	// Remove punctuation
-	$zero_punctuation = preg_replace( "/\p{P}/u", "", $string );
-	// Remove non-breaking spaces
-	$html_wo_nbsp = str_replace( "&nbsp;", " ", $zero_punctuation );
-	// Remove umlauts and accents
-	$string_without_accents = remove_accents( $html_wo_nbsp );
-	// Sanitizes a title, replacing whitespace and a few other characters with dashes.
-	$sanitized_string = sanitize_title_with_dashes( $string_without_accents );
-	// Encode for use in an url
-	$urlencoded = urlencode( $sanitized_string );
+	$decoded          = html_entity_decode( str_replace( '&nbsp;', ' ', (string) $string ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$decoded          = str_replace( "\xc2\xa0", ' ', $decoded );
+	$zero_punctuation = preg_replace( '/\p{P}/u', '', $decoded );
+	$without_accents  = remove_accents( $zero_punctuation );
+	$sanitized        = sanitize_title_with_dashes( $without_accents );
 
-	return $urlencoded;
+	return '' !== $sanitized ? $sanitized : 'section';
 }
 
 /**
@@ -858,12 +898,13 @@ function wpwing_toc_setup_top_anchor() {
 		return;
 	}
 	$post = get_post();
-	if ( ! $post || ! has_block( 'wpwing/toc', $post->ID ) ) {
+	if ( ! $post || ( ! has_block( 'wpwing/toc', $post->ID ) && ! wpwing_toc_auto_insert_applies( $post ) ) ) {
 		return;
 	}
-	$blocks = wpwing_toc_get_blocks( $post->post_content );
-	$needs_top = wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'add_back_to_top', false )
-		|| wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'show_back_to_top', false );
+	$blocks    = wpwing_toc_get_blocks( $post->post_content );
+	$defaults  = wpwing_toc_get_settings()['block_defaults'];
+	$needs_top = (bool) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'add_back_to_top', ! empty( $defaults['add_back_to_top'] ) )
+		|| (bool) wpwing_toc_get_block_attr( $blocks, 'wpwing/toc', 'show_back_to_top', ! empty( $defaults['show_back_to_top'] ) );
 	if ( $needs_top ) {
 		add_action( 'wp_body_open', 'wpwing_toc_print_top_anchor' );
 	}

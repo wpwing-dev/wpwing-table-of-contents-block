@@ -3,9 +3,9 @@
 Contributors:      wpwing, voboghure
 Donate link:       https://wpwing.com/
 Tags:              TOC, Table of Contents, table of contents block, anchor links, Gutenberg Blocks
-Stable tag:        1.15.1
+Stable tag:        1.15.2
 Requires at least: 5.8
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.1
 License:           GPL-3.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-3.0.html
@@ -121,6 +121,17 @@ Yes. The plugin is fully internationalized and translation-ready. It includes a 
 8. One-click settings import from LuckyWP Table of Contents
 
 == Changelog ==
+
+= 1.15.2 - 16/12/2026 =
+
+* Fix: Prevent double URL-encoding on non-Latin anchors, decode HTML entities (`&nbsp;`, `&amp;`) before punctuation stripping, and fall back to `section` when a sanitized heading slug is empty.
+* Fix: Scrollspy now matches same-page absolute URLs, safely handles non-Latin and percent-encoded anchors, and updates `aria-current="location"` on the active link.
+* Fix: Reading time now counts Unicode words accurately for non-Latin languages, uses distinct singular/plural strings, and escapes badge output.
+* Fix: Global block defaults (`add_back_to_top`, `show_back_to_top`, `exclude_keywords`) now apply consistently to heading ID injection and top-anchor setup, including auto-inserted TOCs.
+* Fix: Duplicate headings across paginated (`core/nextpage`) posts now receive the correct `data-page` attribute.
+* Accessibility: Respect `prefers-reduced-motion` for smooth scrolling, add `aria-live="polite"` feedback and error handling to copy-link buttons, enforce 24x24px minimum target sizes for toggle and copy controls, and add `:focus-visible` styling to native collapsible summary headers.
+* Security & Hygiene: Added direct-access `ABSPATH` guards across all plugin PHP files, escaped translated outputs, sanitized admin query parameters with capability checks, and added `uninstall.php` to clean up plugin settings on removal.
+* Compatibility: Tested up to WordPress 7.2.
 
 = 1.15.1 - 09/12/2026 =
 

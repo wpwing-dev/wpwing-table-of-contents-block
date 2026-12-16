@@ -12,6 +12,23 @@ final class HeadingLogicTest extends TestCase {
 		$this->assertSame( 'uber-cafe', wpwing_toc_sanitize_string( 'über café' ) );
 	}
 
+	public function test_sanitize_string_decodes_entities_and_nbsp() {
+		$this->assertSame( 'fish-chips', wpwing_toc_sanitize_string( 'Fish&nbsp;&amp; Chips' ) );
+		$this->assertSame( 'a-b', wpwing_toc_sanitize_string( 'A &amp; B' ) );
+		$this->assertSame( 'hello-world', wpwing_toc_sanitize_string( 'Hello&#160;World' ) );
+	}
+
+	public function test_sanitize_string_does_not_double_encode_non_latin() {
+		$slug = wpwing_toc_sanitize_string( '日本語 テスト' );
+		$this->assertSame( '%e6%97%a5%e6%9c%ac%e8%aa%9e-%e3%83%86%e3%82%b9%e3%83%88', $slug );
+		$this->assertStringNotContainsString( '%25', $slug );
+	}
+
+	public function test_sanitize_string_falls_back_to_section_when_empty() {
+		$this->assertSame( 'section', wpwing_toc_sanitize_string( '!!!' ) );
+		$this->assertSame( 'section', wpwing_toc_sanitize_string( '   ' ) );
+	}
+
 	public function test_unique_anchor_returns_base_first_then_suffixes() {
 		$seen = [];
 		$this->assertSame( 'intro', wpwing_toc_unique_anchor( 'intro', $seen ) );
@@ -79,6 +96,20 @@ final class HeadingLogicTest extends TestCase {
 
 		$this->assertSame(
 			[ '<h2 data-page="1">A</h2>', '<h2 data-page="2">B</h2>' ],
+			wpwing_toc_add_pagenumber( $blocks, $headings )
+		);
+	}
+
+	public function test_add_pagenumber_handles_duplicate_headings_across_pages() {
+		$blocks   = [
+			[ 'blockName' => 'core/heading', 'innerHTML' => '<h2>Summary</h2>', 'innerBlocks' => [] ],
+			[ 'blockName' => 'core/nextpage', 'innerHTML' => '', 'innerBlocks' => [] ],
+			[ 'blockName' => 'core/heading', 'innerHTML' => '<h2>Summary</h2>', 'innerBlocks' => [] ],
+		];
+		$headings = wpwing_toc_filter_headings_recursive( $blocks );
+
+		$this->assertSame(
+			[ '<h2 data-page="1">Summary</h2>', '<h2 data-page="2">Summary</h2>' ],
 			wpwing_toc_add_pagenumber( $blocks, $headings )
 		);
 	}
@@ -226,6 +257,50 @@ final class HeadingLogicTest extends TestCase {
 		$html = wpwing_toc_generate_toc( $headings, $attrs );
 		$this->assertStringContainsString( 'wpwing-toc--card', $html );
 		$this->assertStringContainsString( 'wpwing-toc-reading-time', $html );
+		$this->assertStringContainsString( '1 minute read', $html );
+	}
+
+	public function test_generate_toc_reading_time_counts_non_latin_words() {
+		global $wpwing_toc_test_post;
+		$wpwing_toc_test_post = (object) [
+			'post_content' => '<p>' . str_repeat( 'привет ', 450 ) . '</p>',
+		];
+
+		try {
+			$headings = [ '<h2>Раздел</h2>' ];
+			$attrs    = [
+				'min_level'         => 2,
+				'max_level'         => 6,
+				'use_ol'            => false,
+				'use_absolute_urls' => false,
+				'add_smooth'        => false,
+				'title_text'        => 'TOC',
+				'no_title'          => false,
+				'show_reading_time' => true,
+				'reading_time_wpm'  => 200,
+			];
+			$html = wpwing_toc_generate_toc( $headings, $attrs );
+			$this->assertStringContainsString( '3 minutes read', $html );
+		} finally {
+			$wpwing_toc_test_post = null;
+		}
+	}
+
+	public function test_generate_toc_copy_anchor_includes_aria_live_status() {
+		$headings = [ '<h2>Section One</h2>' ];
+		$attrs    = [
+			'min_level'         => 2,
+			'max_level'         => 6,
+			'use_ol'            => false,
+			'use_absolute_urls' => false,
+			'add_smooth'        => false,
+			'title_text'        => 'TOC',
+			'no_title'          => false,
+			'copy_anchor'       => true,
+		];
+		$html = wpwing_toc_generate_toc( $headings, $attrs );
+		$this->assertStringContainsString( 'aria-live="polite"', $html );
+		$this->assertStringContainsString( 'wpwing-toc-status', $html );
 	}
 }
 
