@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // True when auto-insert should produce a TOC for this post; a manually placed block wins.
 function wpwing_toc_auto_insert_applies( $post = null ) {
 	$post = get_post( $post );

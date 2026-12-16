@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // Registers the shared "WPWing" parent menu only if no other WPWing plugin already has.
 function wpwing_toc_add_settings_page() {
 	if ( '' === menu_page_url( 'wpwing', false ) ) {
@@ -38,7 +42,11 @@ function wpwing_toc_owns_parent_menu( $set = null ) {
 
 // Fallback for a sibling WPWing plugin's blank parent page - send visitors straight to ours.
 function wpwing_toc_redirect_parent_menu() {
-	if ( ! wpwing_toc_owns_parent_menu() && isset( $_GET['page'] ) && 'wpwing' === $_GET['page'] ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	if ( ! wpwing_toc_owns_parent_menu() && 'wpwing' === $page ) {
 		wp_safe_redirect( admin_url( 'admin.php?page=wpwing-toc' ) );
 		exit;
 	}
@@ -46,8 +54,12 @@ function wpwing_toc_redirect_parent_menu() {
 add_action( 'admin_init', 'wpwing_toc_redirect_parent_menu', 15 );
 
 function wpwing_toc_render_settings_page() {
-	$settings  = wpwing_toc_get_settings();
-	$positions = [
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$settings      = wpwing_toc_get_settings();
+	$import_status = isset( $_GET['wpwing_toc_import'] ) ? sanitize_key( wp_unslash( $_GET['wpwing_toc_import'] ) ) : '';
+	$positions     = [
 		'before_first_heading'  => __( 'Before the first heading', 'wpwing-table-of-contents-block' ),
 		'after_first_paragraph' => __( 'After the first paragraph', 'wpwing-table-of-contents-block' ),
 		'top'                   => __( 'Top of the content', 'wpwing-table-of-contents-block' ),
@@ -55,10 +67,10 @@ function wpwing_toc_render_settings_page() {
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Table of Contents Block', 'wpwing-table-of-contents-block' ); ?></h1>
-		<?php if ( isset( $_GET['wpwing_toc_import'] ) ) : ?>
-			<?php if ( 'success' === $_GET['wpwing_toc_import'] ) : ?>
+		<?php if ( '' !== $import_status ) : ?>
+			<?php if ( 'success' === $import_status ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings imported from LuckyWP Table of Contents.', 'wpwing-table-of-contents-block' ); ?></p></div>
-			<?php elseif ( 'notfound' === $_GET['wpwing_toc_import'] ) : ?>
+			<?php elseif ( 'notfound' === $import_status ) : ?>
 				<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'No LuckyWP Table of Contents settings were found to import.', 'wpwing-table-of-contents-block' ); ?></p></div>
 			<?php endif; ?>
 		<?php endif; ?>

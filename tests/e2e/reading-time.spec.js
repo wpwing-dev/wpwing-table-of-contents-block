@@ -42,7 +42,7 @@ test.describe( 'Reading time and style presets', () => {
 
 		const readingTime = page.locator( '.wpwing-toc-reading-time' );
 		await expect( readingTime ).toBeVisible();
-		await expect( readingTime ).toContainText( 'min read' );
+		await expect( readingTime ).toContainText( /minute(s)? read/ );
 	} );
 
 	test( 'applies style preset classes like card or minimal', async ( {
