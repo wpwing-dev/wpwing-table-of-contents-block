@@ -305,12 +305,15 @@ class WPWing_TOC_Importer_Rich_TOC extends WPWing_TOC_Importer {
 
 	private function parse_post_types( $value ) {
 		$items = [];
+		$flags = [ 'on', 'off', '1', '0', 'true', 'false', 'yes', 'no', 'enable', 'enabled', 'disable', 'disabled', '' ];
 		if ( is_array( $value ) ) {
 			foreach ( $value as $key => $item ) {
-				if ( is_string( $item ) && '' !== trim( $item ) ) {
+				if ( is_string( $key ) && '' !== trim( $key ) && ( is_bool( $item ) || is_int( $item ) || ( is_string( $item ) && in_array( strtolower( trim( $item ) ), $flags, true ) ) ) ) {
+					if ( $this->is_truthy_flag( $item ) ) {
+						$items[] = trim( $key );
+					}
+				} elseif ( is_string( $item ) && '' !== trim( $item ) ) {
 					$items[] = trim( $item );
-				} elseif ( is_string( $key ) && $this->is_truthy_flag( $item ) ) {
-					$items[] = trim( $key );
 				}
 			}
 		} elseif ( is_string( $value ) && '' !== trim( $value ) ) {
