@@ -3,7 +3,7 @@
 Contributors:      wpwing, voboghure
 Donate link:       https://wpwing.com/
 Tags:              TOC, Table of Contents, table of contents block, anchor links, Gutenberg Blocks
-Stable tag:        1.15.2
+Stable tag:        1.16.0
 Requires at least: 5.8
 Tested up to:      7.2
 Requires PHP:      7.1
@@ -51,8 +51,11 @@ We ensure our block plays nicely with your entire WordPress stack.
 * Works seamlessly with the **GeneratePress** theme and major page frameworks.
 * 100% compatible with popular **AMP plugins** for mobile-first rendering.
 
-### 🔄 Switching From LuckyWP Table of Contents?
-LuckyWP Table of Contents hasn't been updated since April 2025. If you're moving off it, go to **WPWing > TOC Block** - when LuckyWP's saved settings are detected on your site, an **Import from LuckyWP Table of Contents** button appears automatically. One click carries over your list style, title text, minimum-headings threshold, and smooth-scroll offset (plus auto-insert settings, if you had those configured in LuckyWP), so you don't have to rebuild your configuration by hand.
+### 🔄 Switching From LuckyWP or Rich Table of Contents?
+Both LuckyWP Table of Contents and Rich Table of Contents (RTOC) are no longer actively maintained. If you're moving off either plugin, go to **WPWing > TOC Block** - whenever saved settings from LuckyWP or Rich Table of Contents are detected on your site, one-click import buttons appear automatically.
+* **LuckyWP Table of Contents:** Imports your list style, title text, collapsible toggle, minimum-headings threshold, smooth-scroll offset, and auto-insert configuration.
+* **Rich Table of Contents (RTOC):** Imports your title, style preset, heading depth rules (H2-H6), minimum headings threshold, list style, collapsible behavior, smooth scrolling, back-to-top link, and auto-insert post types and position.
+* **Transparent Import Report:** After importing, WPWing displays an explicit breakdown of every setting transferred alongside any unsupported or deprecated source options skipped, so nothing is silently dropped.
 
 ### 🧑‍💻 Dedicated Startup Support
 At WPWing, we are committed to building high-quality, lightweight utility plugins for WordPress and WooCommerce. Our dedicated support team responds rapidly to the support forums to help you resolve any issues instantly.
@@ -92,7 +95,10 @@ Yes. If you give a heading your own anchor via its **Advanced > HTML anchor** fi
 Yes. The block outputs a `nav` landmark around a real list, uses actual `button` elements with correct ARIA states for the collapsible toggle, and keeps visible focus outlines on every interactive control - the native `details`/`summary` collapse mode gets keyboard support for free from the browser. Colors you choose yourself (via the block's native color controls) aren't checked for contrast, so keep that in mind if you customize the default styling.
 
 = I'm using LuckyWP Table of Contents - can I switch without losing my settings? =
-Yes. Go to **WPWing > TOC Block** on this plugin. If LuckyWP's settings are still saved on your site, an **Import from LuckyWP Table of Contents** button appears there and copies over your list style, title text, minimum-headings threshold, and smooth-scroll offset in one click. Heading level range (min/max) isn't imported, since LuckyWP's depth setting is relative to each post and doesn't translate to a single sitewide value - set that one yourself.
+Yes. Go to **WPWing > TOC Block** on this plugin. If LuckyWP's settings are still saved on your site, an **Import from LuckyWP Table of Contents** button appears there and copies over your list style, title text, collapsible toggle, minimum-headings threshold, smooth-scroll offset, and auto-insert settings in one click. A transparent import report confirms every setting transferred and lists any skipped options (such as LuckyWP's relative per-post depth).
+
+= I'm using Rich Table of Contents (RTOC) - can I migrate my settings? =
+Yes. Go to **WPWing > TOC Block** and click **Import from Rich Table of Contents** when your `rtoc_*` settings are detected. One click migrates your custom title, layout style preset, heading depth (H2-H6), minimum headings threshold, list style, collapsible toggle, smooth scrolling, back-to-top link, and auto-insert post types and position. After import, a transparent import report clearly shows which settings were transferred and which legacy RTOC options (such as custom hex colors or JS animations) were skipped.
 
 = How do I highlight the current heading as the reader scrolls (Scrollspy)? =
 Select the TOC block, open the **Links & Behavior** panel in the block sidebar, and toggle on **Highlight active heading (Scrollspy)**. You can also enable it globally under **WPWing > TOC Block** so all new and auto-inserted TOCs have it enabled by default. The active heading is tracked using a performant vanilla IntersectionObserver with zero external scripts.
@@ -121,6 +127,15 @@ Yes. The plugin is fully internationalized and translation-ready. It includes a 
 8. One-click settings import from LuckyWP Table of Contents
 
 == Changelog ==
+
+= 1.16.0 - 23/12/2026 =
+
+* New: Rich Table of Contents (RTOC) one-click settings importer - detects `rtoc_*` options and migrates custom title, style preset, heading depth rules (H2-H6), minimum headings threshold, list style, smooth scrolling, collapsible behavior, back-to-top link, and auto-insert post types and position.
+* New: Generalized, source-agnostic import architecture (`WPWing_TOC_Importer` and `WPWing_TOC_Importer_Manager`) with an extensible `wpwing_toc_register_importers` hook while keeping 100% backward compatibility with LuckyWP importer functions and actions.
+* New: Transparent Import Report - after every import on WPWing > TOC Block, displays a clear breakdown of settings successfully transferred versus unsupported or deprecated source options skipped.
+* Improvement: Updated WPWing > TOC Block admin UI to surface all detected migration sources cleanly in dedicated import cards, with all imported values sanitized through `wpwing_toc_sanitize_settings()`.
+* Improvement: Updated plugin documentation and readme FAQs with LuckyWP and Rich Table of Contents migration coverage.
+* Dev: Added PHPUnit test coverage for the generalized import architecture, LuckyWP backward compatibility, Rich TOC settings mapping, and transparent report generation.
 
 = 1.15.2 - 16/12/2026 =
 

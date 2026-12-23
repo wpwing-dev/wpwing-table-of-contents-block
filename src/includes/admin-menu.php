@@ -57,8 +57,20 @@ function wpwing_toc_render_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$settings      = wpwing_toc_get_settings();
-	$import_status = isset( $_GET['wpwing_toc_import'] ) ? sanitize_key( wp_unslash( $_GET['wpwing_toc_import'] ) ) : '';
+	$settings           = wpwing_toc_get_settings();
+	$import_status      = isset( $_GET['wpwing_toc_import'] ) ? sanitize_key( wp_unslash( $_GET['wpwing_toc_import'] ) ) : '';
+	$import_source      = isset( $_GET['wpwing_toc_source'] ) ? sanitize_key( wp_unslash( $_GET['wpwing_toc_source'] ) ) : '';
+	$import_report      = 'success' === $import_status ? wpwing_toc_pop_import_report() : null;
+	$detected_importers = wpwing_toc_get_detected_importers();
+	$source_importer    = '' !== $import_source ? wpwing_toc_get_importer_manager()->get( $import_source ) : null;
+	$source_label       = '';
+	if ( is_array( $import_report ) && ! empty( $import_report['source_name'] ) ) {
+		$source_label = $import_report['source_name'];
+	} elseif ( $source_importer ) {
+		$source_label = $source_importer->get_name();
+	} elseif ( '' !== $import_status ) {
+		$source_label = __( 'LuckyWP Table of Contents', 'wpwing-table-of-contents-block' );
+	}
 	$positions     = [
 		'before_first_heading'  => __( 'Before the first heading', 'wpwing-table-of-contents-block' ),
 		'after_first_paragraph' => __( 'After the first paragraph', 'wpwing-table-of-contents-block' ),
@@ -69,19 +81,119 @@ function wpwing_toc_render_settings_page() {
 		<h1><?php esc_html_e( 'Table of Contents Block', 'wpwing-table-of-contents-block' ); ?></h1>
 		<?php if ( '' !== $import_status ) : ?>
 			<?php if ( 'success' === $import_status ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Settings imported from LuckyWP Table of Contents.', 'wpwing-table-of-contents-block' ); ?></p></div>
+				<div class="notice notice-success is-dismissible">
+					<p>
+						<strong>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %s: source plugin name */
+									__( 'Settings imported from %s.', 'wpwing-table-of-contents-block' ),
+									$source_label
+								)
+							);
+							?>
+						</strong>
+					</p>
+					<?php if ( is_array( $import_report ) ) : ?>
+						<?php
+						$transferred = isset( $import_report['transferred'] ) && is_array( $import_report['transferred'] ) ? $import_report['transferred'] : [];
+						$skipped     = isset( $import_report['skipped'] ) && is_array( $import_report['skipped'] ) ? $import_report['skipped'] : [];
+						?>
+						<?php if ( ! empty( $transferred ) ) : ?>
+							<p>
+								<strong>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %d: number of transferred settings */
+											__( 'Transferred settings (%d):', 'wpwing-table-of-contents-block' ),
+											count( $transferred )
+										)
+									);
+									?>
+								</strong>
+							</p>
+							<ul style="list-style:disc;margin-inline-start:1.5em;">
+								<?php foreach ( $transferred as $item ) : ?>
+									<li>
+										<?php echo esc_html( isset( $item['label'] ) ? $item['label'] : '' ); ?>
+										<?php if ( ! empty( $item['source'] ) ) : ?>
+											<code><?php echo esc_html( $item['source'] ); ?></code>
+										<?php endif; ?>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+						<?php if ( ! empty( $skipped ) ) : ?>
+							<p>
+								<strong>
+									<?php
+									echo esc_html(
+										sprintf(
+											/* translators: %d: number of skipped options */
+											__( 'Skipped or unsupported options (%d):', 'wpwing-table-of-contents-block' ),
+											count( $skipped )
+										)
+									);
+									?>
+								</strong>
+							</p>
+							<ul style="list-style:disc;margin-inline-start:1.5em;">
+								<?php foreach ( $skipped as $item ) : ?>
+									<li>
+										<?php if ( ! empty( $item['source'] ) ) : ?>
+											<code><?php echo esc_html( $item['source'] ); ?></code> -
+										<?php endif; ?>
+										<?php echo esc_html( isset( $item['reason'] ) ? $item['reason'] : '' ); ?>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						<?php else : ?>
+							<p><?php esc_html_e( 'All detected source options were transferred with no unsupported settings skipped.', 'wpwing-table-of-contents-block' ); ?></p>
+						<?php endif; ?>
+					<?php endif; ?>
+				</div>
 			<?php elseif ( 'notfound' === $import_status ) : ?>
-				<div class="notice notice-error is-dismissible"><p><?php esc_html_e( 'No LuckyWP Table of Contents settings were found to import.', 'wpwing-table-of-contents-block' ); ?></p></div>
+				<div class="notice notice-error is-dismissible">
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: source plugin name */
+								__( 'No %s settings were found to import.', 'wpwing-table-of-contents-block' ),
+								$source_label
+							)
+						);
+						?>
+					</p>
+				</div>
 			<?php endif; ?>
 		<?php endif; ?>
-		<?php if ( false !== wpwing_toc_get_luckywp_settings() ) : ?>
+		<?php if ( ! empty( $detected_importers ) ) : ?>
 			<h2><?php esc_html_e( 'Import settings', 'wpwing-table-of-contents-block' ); ?></h2>
-			<p><?php esc_html_e( 'LuckyWP Table of Contents settings were found on this site. Import its list style, title, minimum-headings threshold, and smooth-scroll settings into the defaults below.', 'wpwing-table-of-contents-block' ); ?></p>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<?php wp_nonce_field( 'wpwing_toc_import_luckywp' ); ?>
-				<input type="hidden" name="action" value="wpwing_toc_import_luckywp" />
-				<?php submit_button( __( 'Import from LuckyWP Table of Contents', 'wpwing-table-of-contents-block' ), 'secondary', 'wpwing-toc-import-submit' ); ?>
-			</form>
+			<?php foreach ( $detected_importers as $importer ) : ?>
+				<div class="card" style="max-width:720px;margin:0 0 16px;padding:12px 18px;">
+					<h3 style="margin-top:0;"><?php echo esc_html( $importer->get_name() ); ?></h3>
+					<p><?php echo esc_html( $importer->get_description() ); ?></p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<?php wp_nonce_field( $importer->get_nonce_action() ); ?>
+						<input type="hidden" name="action" value="<?php echo esc_attr( $importer->get_action_name() ); ?>" />
+						<?php
+						submit_button(
+							sprintf(
+								/* translators: %s: source plugin name */
+								__( 'Import from %s', 'wpwing-table-of-contents-block' ),
+								$importer->get_name()
+							),
+							'secondary',
+							'wpwing-toc-import-' . sanitize_key( $importer->get_id() ) . '-submit',
+							false
+						);
+						?>
+					</form>
+				</div>
+			<?php endforeach; ?>
 		<?php endif; ?>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'wpwing_toc_settings' ); ?>
