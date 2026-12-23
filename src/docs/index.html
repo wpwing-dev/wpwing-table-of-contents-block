@@ -299,6 +299,7 @@
 		<p class="nav-section">Site-Wide</p>
 		<ul>
 			<li><a href="#auto-insert">Auto-Insert</a></li>
+			<li><a href="#migrating">Migrating Settings</a></li>
 		</ul>
 
 		<p class="nav-section">Guides</p>
@@ -576,6 +577,25 @@
 			</table>
 			<div class="callout">
 				<strong>Manual block always wins.</strong> If a post already contains a TOC block, auto-insert steps aside and your block's own settings are used. The automatic TOC goes through the exact same renderer as the block - identical output, still no frontend JavaScript. On paginated posts it appears on the first page only.
+			</div>
+		</section>
+
+		<!-- Migrating settings -->
+		<section id="migrating">
+			<h2>Migrating Settings</h2>
+			<p>Under <strong>WPWing &gt; TOC Block</strong>, the plugin automatically detects saved settings from supported legacy TOC plugins and surfaces one-click import cards:</p>
+			<div class="feature-grid">
+				<div class="feature-card">
+					<h4>LuckyWP Table of Contents</h4>
+					<p>Imports custom title, list numbering style, nested indentation, collapsible toggle, start-collapsed state, smooth scrolling, scroll offset, minimum headings, and enabled auto-insert rules.</p>
+				</div>
+				<div class="feature-card">
+					<h4>Rich Table of Contents (RTOC)</h4>
+					<p>Imports custom title, layout style preset, heading depth rules (H2-H6), minimum headings, list style, collapsible behavior, smooth scrolling, back-to-top link, and auto-insert post types and position.</p>
+				</div>
+			</div>
+			<div class="callout">
+				<strong>Transparent Import Report.</strong> After each import, WPWing displays a detailed breakdown of every setting transferred and any unsupported or deprecated source options skipped, while preserving your existing unrelated WPWing defaults.
 			</div>
 		</section>
 

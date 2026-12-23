@@ -7,6 +7,59 @@ define( 'WPWING_TOC_DIR', dirname( __DIR__, 2 ) . '/src' );
 
 function add_action() {}
 function add_filter() {}
+function do_action() {}
+
+$wpwing_toc_test_options    = [];
+$wpwing_toc_test_transients = [];
+$wpwing_toc_test_post_types = [
+	'post'       => (object) [ 'name' => 'post' ],
+	'page'       => (object) [ 'name' => 'page' ],
+	'product'    => (object) [ 'name' => 'product' ],
+	'attachment' => (object) [ 'name' => 'attachment' ],
+];
+
+function get_option( $key, $default = false ) {
+	global $wpwing_toc_test_options;
+	return array_key_exists( $key, $wpwing_toc_test_options ) ? $wpwing_toc_test_options[ $key ] : $default;
+}
+
+function update_option( $key, $value ) {
+	global $wpwing_toc_test_options;
+	$wpwing_toc_test_options[ $key ] = $value;
+	return true;
+}
+
+function get_post_types( $args = [], $output = 'names' ) {
+	global $wpwing_toc_test_post_types;
+	return $wpwing_toc_test_post_types;
+}
+
+function wp_parse_args( $args, $defaults = [] ) {
+	$args     = is_array( $args ) ? $args : [];
+	$defaults = is_array( $defaults ) ? $defaults : [];
+	return array_merge( $defaults, $args );
+}
+
+function get_current_user_id() {
+	return 1;
+}
+
+function set_transient( $key, $value, $expiration = 0 ) {
+	global $wpwing_toc_test_transients;
+	$wpwing_toc_test_transients[ $key ] = $value;
+	return true;
+}
+
+function get_transient( $key ) {
+	global $wpwing_toc_test_transients;
+	return array_key_exists( $key, $wpwing_toc_test_transients ) ? $wpwing_toc_test_transients[ $key ] : false;
+}
+
+function delete_transient( $key ) {
+	global $wpwing_toc_test_transients;
+	unset( $wpwing_toc_test_transients[ $key ] );
+	return true;
+}
 
 function remove_accents( $string ) {
 	return strtr( $string, [ 'ä' => 'a', 'ö' => 'o', 'ü' => 'u', 'é' => 'e', 'è' => 'e', 'ñ' => 'n' ] );
@@ -63,6 +116,9 @@ function __( $text ) { return $text; }
 function _n( $s, $p, $c ) { return $c === 1 ? $s : $p; }
 
 require_once WPWING_TOC_DIR . '/includes/settings.php';
+require_once WPWING_TOC_DIR . '/includes/importers/class-importer-base.php';
+require_once WPWING_TOC_DIR . '/includes/importers/class-importer-manager.php';
 require_once WPWING_TOC_DIR . '/includes/importers/class-importer-luckywp.php';
+require_once WPWING_TOC_DIR . '/includes/importers/class-importer-rich-toc.php';
 require_once WPWING_TOC_DIR . '/includes/render.php';
 require_once WPWING_TOC_DIR . '/includes/auto-insert.php';
